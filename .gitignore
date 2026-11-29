@@ -1,0 +1,13 @@
+
+# Database credentials
+/config/database.local.php
+
+# Environment variables
+.env
+.env.*
+
+# Dependencies
+/vendor/
+
+# Log files
+*.log
