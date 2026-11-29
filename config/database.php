@@ -1,17 +1,7 @@
 
 <?php
 
-/*
-|--------------------------------------------------------------------------
-| KONFIGURASI DATABASE
-|--------------------------------------------------------------------------
-| Hosting: menggunakan environment variables.
-| Lokal: menggunakan config/database.local.php.
-|--------------------------------------------------------------------------
-*/
-
 $localConfigPath = __DIR__ . '/database.local.php';
-
 $localConfig = [];
 
 if (is_file($localConfigPath)) {
@@ -22,32 +12,28 @@ if (is_file($localConfigPath)) {
     }
 }
 
-/*
-|--------------------------------------------------------------------------
-| AMBIL KONFIGURASI
-|--------------------------------------------------------------------------
-*/
-
 $host = getenv('DB_HOST') ?: ($localConfig['host'] ?? 'localhost');
 $port = getenv('DB_PORT') ?: ($localConfig['port'] ?? '5432');
 $dbname = getenv('DB_NAME') ?: ($localConfig['dbname'] ?? 'teater_langka');
 $username = getenv('DB_USER') ?: ($localConfig['username'] ?? 'postgres');
+
 $password = getenv('DB_PASSWORD');
 
 if ($password === false) {
     $password = $localConfig['password'] ?? '';
 }
 
-/*
-|--------------------------------------------------------------------------
-| KONEKSI PDO POSTGRESQL
-|--------------------------------------------------------------------------
-*/
+$sslmode = getenv('DB_SSLMODE') ?: '';
+
+$dsn = "pgsql:host=$host;port=$port;dbname=$dbname";
+
+if ($sslmode !== '') {
+    $dsn .= ";sslmode=$sslmode";
+}
 
 try {
-
     $pdo = new PDO(
-        "pgsql:host=$host;port=$port;dbname=$dbname",
+        $dsn,
         $username,
         $password,
         [
@@ -64,6 +50,6 @@ try {
     error_log('Database connection error: ' . $e->getMessage());
 
     http_response_code(500);
-    exit('Koneksi database gagal. Silakan hubungi administrator.');
 
+    exit('Koneksi database gagal. Silakan hubungi administrator.');
 }
